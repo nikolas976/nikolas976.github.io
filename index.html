@@ -747,7 +747,7 @@ bar.addEventListener("click",function(e){var c=e.target.getAttribute("data-c");i
 map.on("move zoom resize viewreset",function(){if(PEN.on)draw()});
 setTimeout(function(){addBtn()},900);
 try{APPX.V6L.unshift(["v6pen","Minhas marcações (pincel)"])}catch(e){}
-V.az2.addTo(map);setTimeout(v6Zoom,1000);function killOld(){if(V.az&&map.hasLayer(V.az))map.removeLayer(V.az);if(V.az){V.az.addTo=function(){return this}}try{OV.v6az=L.layerGroup()}catch(e){}v6Zoom()}killOld();setTimeout(killOld,600);setTimeout(killOld,1800);map.on("moveend",killOld);function killTips(){var tp=document.querySelectorAll(".leaflet-tooltip");for(var i=0;i<tp.length;i++){var s=tp[i].textContent||"";if(/^Linha [A-Z] ·|^Linha T5/.test(s))tp[i].style.display="none"}}killTips();setTimeout(killTips,700);setTimeout(killTips,2000);map.on("zoomend",killTips);map.on("moveend",killTips);
+V.az2.addTo(map);setTimeout(v6Zoom,1000);function killOld(){if(V.az&&map.hasLayer(V.az))map.removeLayer(V.az);if(V.az){V.az.addTo=function(){return this}}try{OV.v6az=L.layerGroup()}catch(e){}v6Zoom()}killOld();setTimeout(killOld,600);setTimeout(killOld,1800);map.on("moveend",killOld);function killTips(){var tp=document.querySelectorAll(".leaflet-tooltip");for(var i=0;i<tp.length;i++){var s=tp[i].textContent||"";if(/^Linha [A-Z] ·|^Linha T5/.test(s))tp[i].style.display="none"}var lb=document.querySelectorAll(".leaflet-marker-pane .lbl");for(var j=0;j<lb.length;j++){var q=lb[j].textContent||"";if(/^Linha [A-Z]: [0-9]+ m$/.test(q))lb[j].style.display="none"}}killTips();setTimeout(killTips,700);setTimeout(killTips,2000);map.on("zoomend",killTips);map.on("moveend",killTips);
 }catch(e){window.V10E=String(e)+' '+(e.stack||'').slice(0,200)}
 })();
 
