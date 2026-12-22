@@ -690,7 +690,7 @@ var css=["#penbar{position:fixed;left:8px;right:8px;bottom:calc(74px + env(safe-
 "#penbar .sw.on{border-color:#fff;box-shadow:0 0 0 3px #fff6}",
 "#penbar button.b{background:#1d4a38;border:1px solid var(--ln);color:var(--tx);font:700 13px 'Segoe UI',sans-serif;border-radius:10px;padding:7px 10px}",
 "#penbar button.x{background:var(--or2);border-color:var(--or)}",
-"#pencv{position:fixed;inset:0;z-index:790;touch-action:none;display:none}",
+"#pencv{position:fixed;left:0;top:0;z-index:790;touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;display:none}",
 "#pencv.on{display:block}",
 "#penhint{position:fixed;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top));z-index:800;background:#000c;color:#ffe600;font:800 14px 'Segoe UI',sans-serif;padding:6px 12px;border-radius:10px;display:none}",
 "#penhint.on{display:block}"].join("");
@@ -721,13 +721,13 @@ var hint=document.createElement("div");hint.id="penhint";hint.textContent="Desen
 var PEN={on:false,col:"#ffe600",w:7,cur:null,data:[]};
 try{PEN.data=JSON.parse(localStorage.getItem("baixao_pen")||"[]")}catch(e){}
 function save(){try{localStorage.setItem("baixao_pen",JSON.stringify(PEN.data))}catch(e){}}
-function ll2c(p){var q=map.latLngToContainerPoint(p),r=map.getContainer().getBoundingClientRect();return [q.x+r.left,q.y+r.top]}
-function draw(){var d=window.devicePixelRatio||1,W=innerWidth,H=innerHeight;if(cv.width!=W*d||cv.height!=H*d){cv.width=W*d;cv.height=H*d;cv.style.width=W+"px";cv.style.height=H+"px"}
+function ll2c(p){var q=map.latLngToContainerPoint(p);return [q.x,q.y]}
+function draw(){sizeCv();var d=window.devicePixelRatio||1,W=cv.width/d,H=cv.height/d;var r=map.getContainer().getBoundingClientRect();
  var g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);g.lineCap="round";g.lineJoin="round";
  var all=PEN.cur?PEN.data.concat([PEN.cur]):PEN.data;
  all.forEach(function(s){if(s.pts.length<2)return;g.strokeStyle=s.c;g.lineWidth=s.w;g.shadowColor="#000";g.shadowBlur=3;g.beginPath();s.pts.forEach(function(p,i){var q=ll2c(L.latLng(p[0],p[1]));i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke()});
  g.shadowBlur=0;}
-function setPen(on){PEN.on=on;cv.classList.toggle("on",on);bar.classList.toggle("on",on);hint.classList.toggle("on",on);
+function setPen(on){PEN.on=on;document.documentElement.style.overscrollBehavior='none';document.body.style.overscrollBehavior='none';if(on)sizeCv();cv.classList.toggle("on",on);bar.classList.toggle("on",on);hint.classList.toggle("on",on);
  var bp=document.getElementById("bPen");if(bp)bp.classList.toggle("on",on);
  if(on){map.dragging.disable();map.touchZoom.disable();map.doubleClickZoom.disable();map.boxZoom.disable();map.keyboard.disable();$d("drawer").classList.remove("open");draw()}
  else{PEN.cur=null;map.dragging.enable();map.touchZoom.enable();map.doubleClickZoom.enable();map.boxZoom.enable();map.keyboard.enable()}
@@ -736,9 +736,17 @@ function $d(i){return document.getElementById(i)}
 function addBtn(){var rl=$d("bNom");var bp=document.createElement("button");bp.className="rbtn";bp.id="bPen";bp.title="Marcar";bp.innerHTML="<b>&#9999;</b>Marcar";if(rl&&rl.parentNode)rl.parentNode.insertBefore(bp,rl.nextSibling);bp.onclick=function(){setPen(!PEN.on)};
  var fm=$d("fabmenu");if(fm){var b2=document.createElement("button");b2.setAttribute("data-a","pen");b2.textContent="Marcar (pincel)";fm.appendChild(b2);fm.addEventListener("click",function(e){if(e.target.getAttribute("data-a")=="pen"){fm.classList.remove("open");setPen(true)}})}}
 function toLL(e){var r=map.getContainer().getBoundingClientRect();return map.containerPointToLatLng(L.point(e.clientX-r.left,e.clientY-r.top))}
-cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);PEN.cur={c:PEN.col,w:PEN.w,pts:[[toLL(e).lat,toLL(e).lng]]}});
-cv.addEventListener("pointermove",function(e){if(!PEN.cur)return;var p=toLL(e);PEN.cur.pts.push([p.lat,p.lng]);draw()});
-cv.addEventListener("pointerup",function(){if(!PEN.cur)return;PEN.data.push(PEN.cur);PEN.cur=null;save();draw()});
+var rect0=map.getContainer().getBoundingClientRect();
+function sizeCv(){var r=map.getContainer().getBoundingClientRect();var d=window.devicePixelRatio||1;cv.style.left=r.left+"px";cv.style.top=r.top+"px";cv.style.width=r.width+"px";cv.style.height=r.height+"px";cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+function toLLc(x,y){var r=map.getContainer().getBoundingClientRect();return map.containerPointToLatLng(L.point(x-r.left,y-r.top))}
+function pd(e){if(!PEN.on)return;e.preventDefault();e.stopPropagation();var q=e.touches?e.touches[0]:e;var p=toLLc(q.clientX,q.clientY);if(!PEN.cur){PEN.cur={c:PEN.col,w:PEN.w,pts:[[p.lat,p.lng]]}}else{PEN.cur.pts.push([p.lat,p.lng])}draw()}
+function pu(e){if(!PEN.on)return;if(e)e.preventDefault();if(!PEN.cur)return;PEN.data.push(PEN.cur);PEN.cur=null;save();draw()}
+["touchstart","touchmove","touchend","touchcancel"].forEach(function(ev){cv.addEventListener(ev,function(e){if(ev=="touchstart"){if(e.touches.length>1){pu();return}pd(e)}else if(ev=="touchmove")pd(e);else pu(e)},{passive:false})});
+cv.addEventListener("pointerdown",function(e){if(e.pointerType=="touch")return;pd(e)});
+cv.addEventListener("pointermove",function(e){if(e.pointerType=="touch"||!PEN.cur)return;var p=toLLc(e.clientX,e.clientY);PEN.cur.pts.push([p.lat,p.lng]);draw()});
+cv.addEventListener("pointerup",function(e){if(e.pointerType=="touch")return;pu(e)});
+["gesturestart","gesturechange","dblclick"].forEach(function(ev){cv.addEventListener(ev,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener("touchmove",function(e){if(PEN.on&&cv.contains(e.target))e.preventDefault()},{passive:false});
 bar.addEventListener("click",function(e){var c=e.target.getAttribute("data-c");if(c){PEN.col=c;[].forEach.call(bar.querySelectorAll(".sw"),function(s){s.classList.toggle("on",s==e.target)});return}
  var id=e.target.id;if(id=="penSz"){PEN.w=PEN.w==7?14:7;e.target.textContent=PEN.w==7?"Fino":"Grosso"}
  else if(id=="penUn"){PEN.data.pop();save();draw()}
